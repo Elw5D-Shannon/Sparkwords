@@ -1,0 +1,26 @@
+{
+  "name": "sparkwords",
+  "version": "0.10.0",
+  "description": "Obsidian 单词插件：欧路快速查词、标签词本与外交写作词图。",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "test": "node esbuild.config.mjs test && node --test test.js",
+    "check": "npm run build && npm test",
+    "version": "node version-bump.mjs && git add manifest.json versions.json"
+  },
+  "keywords": [
+    "obsidian",
+    "vocabulary",
+    "dictionary"
+  ],
+  "author": "Elw5D-Shannon",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "0.25.5",
+    "obsidian": "latest",
+    "typescript": "^5.8.3"
+  }
+}

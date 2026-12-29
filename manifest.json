@@ -3,7 +3,8 @@
   "name": "LexiGraph",
   "version": "0.10.0",
   "minAppVersion": "1.6.0",
-  "description": "欧路快速查词、标签词本与外交写作词图。",
-  "author": "cloudnotes",
+  "description": "欧路快速查词、标签词本与外交写作词图.",
+  "author": "Elw5D-Shannon",
+  "authorUrl": "https://github.com/Elw5D-Shannon",
   "isDesktopOnly": true
 }

@@ -1,0 +1,6 @@
+node_modules/
+out/
+.tmp/
+data.json
+*.log
+.DS_Store
