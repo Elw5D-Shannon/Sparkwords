@@ -1,5 +1,5 @@
 // @ts-nocheck -- P0 scaffold: core.ts is a direct port of the 0.10.0 JS; tighten types in a follow-up.
-// Core logic extracted from LexiGraph 0.10.0 main.js (P0 scaffold)
+// Core logic extracted from Sparkwords 0.10.0 (formerly LexiGraph) main.js (P0 scaffold)
 const writing = 'MUN 专用书面写作';
 const examples = new Map([
   ['in accordance with', ['依照；根据', '后接法律、规则或决定', 'The Council acts in accordance with the Charter.']],
@@ -704,7 +704,7 @@ function mount(root,store,initial='in accordance with',wide=false) {
   function render(){
     body.replaceChildren();msg.textContent='';
     const word=w,c=get(db,w),detail=c?.detail||examples.get(w)||['','',''];
-    el(body,'small','LEXIGRAPH   /   词汇工作台');
+    el(body,'small','SPARKWORDS   /   词汇工作台');
     const lookup=async s=>{const x=await store.lookup(s);focus(x);store.open(x);};
     const [search,input]=form(body,'输入单词或短语','欧路快查',lookup,w);
     const match=wordIndex(db),listbox=el(search,'div','','lxsuggest');listbox.hidden=true;

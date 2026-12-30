@@ -2,7 +2,7 @@ import { ItemView, Notice, Plugin } from 'obsidian';
 import { mount, storage } from './core';
 import { openExternal } from './desktop';
 
-const type = 'lexigraph-panel';
+const type = 'sparkwords-panel';
 
 class Panel extends ItemView {
   store: any;
@@ -10,11 +10,11 @@ class Panel extends ItemView {
   refresh?: any;
 
   getViewType() {
-    return this.wide ? 'lexigraph-map' : type;
+    return this.wide ? 'sparkwords-map' : type;
   }
 
   getDisplayText() {
-    return 'LexiGraph';
+    return 'Sparkwords';
   }
 
   async onOpen() {
@@ -40,7 +40,7 @@ export default class extends Plugin {
       p.store = store;
       return p;
     });
-    this.registerView('lexigraph-map', (l) => {
+    this.registerView('sparkwords-map', (l) => {
       const p = new Panel(l);
       p.store = store;
       p.wide = true;
@@ -53,7 +53,7 @@ export default class extends Plugin {
       callback: async () => {
         const original = ws.activeLeaf;
         for (const [kind, left] of [
-          ['lexigraph-map', true],
+          ['sparkwords-map', true],
           [type, false]
         ] as const) {
           const dock = left ? ws.leftSplit : ws.rightSplit;
@@ -74,10 +74,10 @@ export default class extends Plugin {
       id: 'map',
       name: '打开词卡画布',
       callback: async () => {
-        let l = ws.getLeavesOfType('lexigraph-map')[0];
+        let l = ws.getLeavesOfType('sparkwords-map')[0];
         if (!l) {
           l = ws.getLeaf('tab');
-          await l.setViewState({ type: 'lexigraph-map' });
+          await l.setViewState({ type: 'sparkwords-map' });
         }
         await ws.revealLeaf(l);
         (l.view as any).refresh();

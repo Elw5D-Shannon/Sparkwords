@@ -1,6 +1,6 @@
 {
-  "id": "lexigraph",
-  "name": "LexiGraph",
+  "id": "sparkwords",
+  "name": "Sparkwords",
   "version": "0.10.0",
   "minAppVersion": "1.6.0",
   "description": "欧路快速查词、标签词本与外交写作词图.",

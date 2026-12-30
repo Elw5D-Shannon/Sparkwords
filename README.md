@@ -1,6 +1,6 @@
 # Sparkwords
 
-Obsidian 单词插件（插件 id 暂为 `lexigraph`）：欧路快速查词、标签词本、词卡画布与关系图。仓库由 LexiGraph 0.10.0 迁入，正在按 TypeScript + esbuild 重建工程底座。
+Obsidian 单词插件（插件 id `sparkwords`）：欧路快速查词、标签词本、词卡画布与关系图。仓库由 LexiGraph 0.10.0 迁入并更名 Sparkwords，正在按 TypeScript + esbuild 重建工程底座。
 
 ## 功能
 
