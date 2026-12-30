@@ -1,5 +1,6 @@
 // @ts-nocheck -- P0 scaffold: core.ts is a direct port of the 0.10.0 JS; tighten types in a follow-up.
 // Core logic extracted from Sparkwords 0.10.0 (formerly LexiGraph) main.js (P0 scaffold)
+import { CardPhysics } from './physics';
 const writing = 'MUN 专用书面写作';
 const examples = new Map([
   ['in accordance with', ['依照；根据', '后接法律、规则或决定', 'The Council acts in accordance with the Charter.']],
@@ -350,6 +351,8 @@ function gesture(d,x,start,pos,all,threshold){
 }
 function board(host,db,start,onPick,commit,undo,redo){
   let net=network(db),center=start,index=false,page=0,scale=1;
+  const physics=new CardPhysics();
+  let physicsRun=0;
   const back=[],cache=new Map(),open=new Set(),collapsed=new Set();
   const add=(p,t,text='',cl='')=>{const e=document.createElement(t);e.className=cl;e.textContent=text;p.append(e);return e;};
   const action=(p,s,f)=>{const b=add(p,'button',s);b.onclick=f;return b;};
@@ -433,6 +436,28 @@ function board(host,db,start,onPick,commit,undo,redo){
     menu.style.top=Math.max(5,Math.min(e.clientY,v.innerHeight-menu.offsetHeight-8))+'px';
   }
   action(editing,'恢复排布',()=>{const id=scope;commit(d=>{if(d.layouts)delete d.layouts[id];});});
+  function commitPhysics(positions,cut,anchor){
+    const id=scope;
+    commit(d=>{
+      const layout=(d.layouts??={})[id]??={};
+      for(const [k,p] of positions)layout[k]={x:p.x/width,y:p.y/height};
+      if(cut)setLink(d,anchor,cut,false);
+    });
+  }
+  function startPhysics(anchor,cut){
+    const run=++physicsRun;let frames=0;
+    const tick=()=>{
+      if(run!==physicsRun)return;
+      physics.step();
+      const positions=physics.read();
+      for(const [k,box] of cache){const p=positions.get(k);if(p){box.style.left=p.x+'px';box.style.top=p.y+'px';}}
+      draw(positions);
+      frames++;
+      if(!physics.isSettled()&&frames<240)requestAnimationFrame(tick);
+      else{last=positions;commitPhysics(positions,cut,anchor);}
+    };
+    requestAnimationFrame(tick);
+  }
   function attach(box,x){
     box.dataset.word=x;
     box.oncontextmenu=e=>customize(e,x);
@@ -441,14 +466,18 @@ function board(host,db,start,onPick,commit,undo,redo){
     box.onpointerdown=e=>{
       block=false;if(e.button!==0||e.target.closest('button')||!last.has(x))return;
       const src=last.get(x),bounds=scene.getBoundingClientRect(),s=bounds.width/width;
-      let moved=false,target,pos,choice={};const original=tip.textContent;
+      let moved=false,target,pos,choice={},velocity={x:0,y:0},prevPos=src,prevTime=performance.now();const original=tip.textContent;
       box.setPointerCapture(e.pointerId);
       const move=ev=>{
         const dx=(ev.clientX-e.clientX)/s,dy=(ev.clientY-e.clientY)/s;
         if(!moved&&Math.hypot(dx,dy)<4)return;
-        if(!moved){for(const a of active)a.finish();box.classList.add('lxdrag');}
+        if(!moved){for(const a of active)a.finish();box.classList.add('lxdrag');physics.begin(x);}
         moved=block=true;
         pos={...src,x:Math.max(src.w/2+8,Math.min(width-src.w/2-8,src.x+dx)),y:Math.max(src.h/2+8,Math.min(bounds.height/s-src.h/2-8,src.y+dy))};
+        const now=performance.now(),dt=Math.max(1,now-prevTime);
+        velocity={x:Math.max(-40,Math.min(40,(pos.x-prevPos.x)/dt*16.67)),y:Math.max(-40,Math.min(40,(pos.y-prevPos.y)/dt*16.67))};
+        prevPos=pos;prevTime=now;
+        physics.moveTo(x,pos.x,pos.y);
         target?.classList.remove('lxtarget');
         choice=ev.shiftKey?{}:gesture(db,x,src,pos,last,Math.min(330,Math.max(150,Math.max(width,height)*.4)));
         target=cache.get(choice.hit);target?.classList.add('lxtarget');
@@ -460,13 +489,13 @@ function board(host,db,start,onPick,commit,undo,redo){
         tip.textContent=original;box.classList.remove('lxdrag');target?.classList.remove('lxtarget');
         if(!moved)return;
         if(ev.type!=='pointerup'){signature='';paint();return;}
-        if(choice.hit&&!ev.shiftKey){box.style.left=src.x+'px';box.style.top=src.y+'px';draw(last);connect(x,choice.hit,true);return;}
+        if(choice.hit&&!ev.shiftKey){box.style.left=src.x+'px';box.style.top=src.y+'px';draw(last);physics.sync(last,width,height);connect(x,choice.hit,true);return;}
         if([...last].some(([k,r])=>k!==x&&touches(r,pos,5))){
-          box.style.left=src.x+'px';box.style.top=src.y+'px';draw(last);tip.textContent='位置被占用，请拖到空白处';return;
+          box.style.left=src.x+'px';box.style.top=src.y+'px';draw(last);physics.sync(last,width,height);tip.textContent='位置被占用，请拖到空白处';return;
         }
-        last.set(x,pos);pins.set(x,{x:pos.x/width,y:pos.y/height});
-        const id=scope,point=pins.get(x),cut=choice.cut&&!ev.shiftKey?choice.cut:null;
-        commit(d=>{((d.layouts??={})[id]??={})[x]=point;if(cut)setLink(d,x,cut,false);});
+        const cut=choice.cut&&!ev.shiftKey?choice.cut:null;
+        physics.release(x,velocity.x,velocity.y);
+        startPhysics(x,cut);
       };
       box.onpointermove=move;box.onpointerup=box.onpointercancel=box.onlostpointercapture=finish;
     };
@@ -487,6 +516,7 @@ function board(host,db,start,onPick,commit,undo,redo){
   let last=new Map(),active=new Set(),signature='';
   function paint(anchor){
     if(typeof anchor!=='string')anchor=null;
+    physicsRun++;
     if(!port.clientWidth||!port.clientHeight)return;
     const s=Math.min(scale,port.clientWidth/185,port.clientHeight/300);
     width=port.clientWidth/s;height=port.clientHeight/s;
@@ -592,6 +622,7 @@ function board(host,db,start,onPick,commit,undo,redo){
     for(const [k,p] of last)if(shown.has(k))saved.set(k,p);
     if(anchor)for(const [k,p] of last)saved.set(k,p);
     const positions=layout(shown,sizes,width,H,saved,anchor);
+    physics.sync(positions,width,H);
     for(const [x,box] of cache){
       const r=positions.get(x),before=last.get(x);box.hidden=!r;
       if(!r){
@@ -687,11 +718,12 @@ function board(host,db,start,onPick,commit,undo,redo){
     if(x){center=x;index=false;page=0;}
     for(const e of cache.values())e.remove();cache.clear();paint();
   }
-  update(db,start);return {update,destroy:()=>{host.ownerDocument.removeEventListener('pointerdown',dismiss,true);observer.disconnect();exit?.cancel();for(const a of active)a.cancel();}};
+  update(db,start);return {update,destroy:()=>{host.ownerDocument.removeEventListener('pointerdown',dismiss,true);observer.disconnect();exit?.cancel();for(const a of active)a.cancel();physicsRun++;physics.destroy();}};
 }
 
-function mount(root,store,initial='in accordance with',wide=false) {
+function mount(root,store,initial='in accordance with',wide=false,mapScope=false) {
   let w=initial,filter='',zoom=0,db,expanded=new Set(),serial=0;
+  const filterMap=data=>mapScope?{...data,cards:data.cards.filter(c=>c.star||(c.tags&&c.tags.length))}:data;
   root.classList.add('lxg');
   if(wide)root.classList.add('lxwide');
   function el(p,t,text='',cl='') {
@@ -708,10 +740,9 @@ function mount(root,store,initial='in accordance with',wide=false) {
   function toggle(value){visible=value;canvas.hidden=!visible;body.hidden=visible;
     if(visible&&!map)map=board(canvas,db,w,x=>{toggle(false);w=x;expanded.clear();render();},fn=>guard(()=>edit(fn))(),guard(history.undo),guard(history.redo));
   }
-  function focus(x){w=x;expanded.clear();render();map?.update(db,x);toggle(visible);}
-  const history=journal(async fn=>{db=await store.edit(fn);map?.update(db);render();});
+  function focus(x){w=x;expanded.clear();if(!wide)render();map?.update(db,x);toggle(visible);}
+  const history=journal(async fn=>{db=await store.edit(fn);if(mapScope)db=filterMap(db);map?.update(db);if(!wide)render();});
   const edit=history.edit;
-  if(wide){const tools=el(root,'div','','lxrow');root.prepend(tools);btn(tools,'词卡画布',()=>toggle(true));btn(tools,'快查与编辑',()=>toggle(false));}
   function render(){
     body.replaceChildren();msg.textContent='';
     const word=w,c=get(db,w),detail=c?.detail||examples.get(w)||['','',''];
@@ -769,7 +800,7 @@ function mount(root,store,initial='in accordance with',wide=false) {
     for(const a of db.cards)if(!filter||(filter==='*'?a.star:a.tags.includes(filter.slice(1))))btn(list,a.word,()=>focus(a.word),w===a.word);
     if(!list.children.length)el(list,'small','暂无词卡');
   }
-  const refresh=async x=>{const id=++serial;const data=await store.read();if(id===serial){db=data;focus(x||w);}};
+  const refresh=async x=>{const id=++serial;const data=await store.read();if(id===serial){db=filterMap(data);focus(x||w);}};
   refresh.destroy=()=>map?.destroy();return refresh;
 }
 

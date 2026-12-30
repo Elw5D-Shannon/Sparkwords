@@ -1,8 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sparkwords · 外交写作词图</title><link rel="stylesheet" href="styles.css">
-<style>body{margin:4vh auto;padding:0 4vw;max-width:860px;font:16px/1.6 system-ui;background:#f2f5f3;color:#183b38}header{margin:20px auto;color:#416562;font-size:14px}main{background:white;border-radius:22px;box-shadow:0 16px 60px #17443b12}button,input,select,textarea{font:inherit}</style>
-<style>body{max-width:none;margin:0;padding:0 1vw;display:flex;flex-direction:column;height:100dvh}header{margin:8px 0;display:flex;align-items:center;gap:10px}header button{background:#136851;color:white;border:0;border-radius:5px;padding:4px 10px;cursor:pointer}header .hint{color:#416562;font-size:14px}header .brand{margin-left:auto;font-family:"Segoe Script","Bradley Hand","Comic Sans MS","KaiTi","STKaiti",cursive;font-size:22px;color:#136851;letter-spacing:.02em}#desk{display:grid;grid-template-columns:minmax(0,1fr);flex:1;min-height:0;gap:6px;padding-bottom:10px}#desk>*{min-width:0;min-height:0;background:white;border-radius:8px;overflow:auto}#desk:not(.split)>:not(main){display:none}#desk.split{grid-template-columns:minmax(230px,32fr) minmax(230px,43fr) minmax(230px,25fr);overflow:auto}#desk aside{padding:14px}#reading{padding:5%;font:18px/1.8 Georgia;color:#293732}#reading mark{background:#f4e5b3}#reading small{font:13px system-ui;color:#51817c}</style>
-<header><button onclick="document.querySelector('#desk').classList.toggle('split')">三栏 / 全宽</button><span class="hint">已查 <b id="count">0</b> 词 · 离线演示，刷新重置</span><span class="brand">Sparkwords</span></header>
-<div id="desk"><main></main><div id="reading"><small>MUN　/　阅读示例</small><h2>International cooperation</h2><p>Our delegation calls upon Member States to act <mark>in accordance with</mark> the Charter of the United Nations.</p><p>Any proposal must respect the jurisdiction of national courts, without prejudice to existing obligations under international law.</p></div><aside></aside></div>
-<script src="out/preview.js"></script><script>lexiPreview(document.querySelector('main'),document.querySelector('aside'))</script></html>
+<style>
+body{margin:0;padding:0 1vw;display:flex;flex-direction:column;height:100dvh;font:16px/1.6 system-ui;background:#f2f5f3;color:#183b38}
+header{margin:8px 0;display:flex;align-items:center;gap:10px}
+header .hint{color:#416562;font-size:14px}
+header .brand{margin-left:auto;font-family:"Segoe Script","Bradley Hand","Comic Sans MS","KaiTi","STKaiti",cursive;font-size:22px;color:#136851;letter-spacing:.02em}
+main{flex:1;min-height:0;display:flex;overflow:hidden;background:#fff;border-radius:8px}
+</style>
+<header><span class="hint">离线预览 · 地图视图</span><span class="brand">Sparkwords</span></header>
+<main></main>
+<script src="out/preview.js"></script><script>lexiPreview(document.querySelector('main'), null)</script>
+</html>
