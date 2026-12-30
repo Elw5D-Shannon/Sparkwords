@@ -1,6 +1,6 @@
-.lxg{--ink:var(--text-normal,#153b38);--wash:var(--background-secondary,#eef5f2);--paper:var(--background-primary,#fff);--line:var(--background-modifier-border,#c9dcd6);color:var(--ink);padding:clamp(12px,3vw,32px);overflow:auto;overflow-wrap:anywhere;container-type:inline-size}
+.lxg{--ink:var(--text-normal,#153b38);--wash:var(--background-secondary,#eef5f2);--paper:var(--background-primary,#fff);--line:var(--background-modifier-border,#c9dcd6);--font-hand:"Segoe Script","Bradley Hand","Comic Sans MS","KaiTi","STKaiti",cursive;color:var(--ink);padding:clamp(12px,3vw,32px);overflow:auto;overflow-wrap:anywhere;container-type:inline-size}
 .lxg .lxrow{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:12px 0}
-.lxg h2{font:600 1.7em Georgia,serif;margin:0 auto 0 0}
+.lxg h2{font:600 1.7em var(--font-hand);margin:0 auto 0 0}
 .lxg button,.lxg input,.lxg select,.lxg textarea{height:auto;max-width:100%;box-sizing:border-box;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:6px 11px;white-space:normal;box-shadow:none}
 .lxg button,.lxg summary{cursor:pointer;font-size:.9em}
 .lxg button:hover,.lxg button.on,.lxg button[type=submit]{color:white;background:#12685b}
@@ -28,7 +28,7 @@
 .lxg.lxwide{display:flex;flex-direction:column;box-sizing:border-box;height:100%;min-width:0;padding:8px;gap:4px}
 .lxwide>[hidden]{display:none!important}.lxwide>.lxrow,.lxboard>.lxrow{margin:0;gap:4px}
 .lxboard{display:flex;flex-direction:column;flex:1;min-height:260px;gap:5px}
-.lxboard>small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;flex:none}
+.lxboard>small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;flex:none;padding:2px 8px}
 .lxwide>.lxrow button,.lxboard>.lxrow :is(button,select){font-size:13px;padding:4px 7px;min-height:26px}
 .lxg .lxport{flex:1;overflow:hidden;min-height:155px;max-height:none;margin:0;border-radius:6px}
 .lxscene svg{inset:0;pointer-events:none;stroke-width:1.35}
@@ -37,7 +37,7 @@
 .lxscene article.folded{overflow:hidden;padding:4px 8px}
 .lxscene .folded .lxtop{font-size:13px;margin:0;padding:0;border:0;gap:3px}
 .lxscene .folded small{display:none}.lxscene .folded button{padding:0 2px;font-size:16px;height:23px;min-width:22px}
-.lxscene .lxtop strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.lxscene .lxtop strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
 .lxscene .lxtop button{font-size:18px;flex-shrink:0}
 .lxscene .lxtop .lxbadge{margin-left:auto;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:#16736518;color:#12685b;border:1px solid #16736535;line-height:1.5;height:auto;min-width:0}
 .lxscene .lxtop .lxbadge:hover,.lxscene .lxtop .lxbadge[aria-pressed=true]{background:#167365;color:#fff;border-color:#167365}
@@ -49,7 +49,7 @@
 .lxscene small{max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .lxscene article:not(.folded){overflow:visible;padding:14px 16px;line-height:1.48;display:flow-root}
 .lxscene article[hidden]{display:none!important}
-.lxscene article:not(.folded) .lxtop strong{display:block;overflow:visible}
+.lxscene article:not(.folded) .lxtop strong{display:block;overflow:visible;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
 .lxscene article:not(.folded) .lxtop{font-size:17px}
 .lxscene article:not(.folded) em{font-size:16px;line-height:1.45}
 .lxscene article:not(.folded) small{float:none;display:block;white-space:normal;text-align:right}

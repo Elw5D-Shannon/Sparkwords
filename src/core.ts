@@ -289,6 +289,14 @@ function nearby(a,b,boxes){
   }
   return `M${x} ${y} C${cx} ${cy} ${CX} ${CY} ${X} ${Y}`;
 }
+function textWidth(text){
+  let w=0;
+  for(const ch of text){
+    const c=ch.codePointAt(0);
+    w+=(c>=0x2e80&&c<=0x9fff)||(c>=0xf900&&c<=0xfaff)||(c>=0xff00&&c<=0xffef)?16:8.4;
+  }
+  return w;
+}
 const pairKey=(x,y)=>JSON.stringify([x,y].sort());
 const palette={'关联':'#147e92','标签关联':'#ab6a17','同义':'#208245','近义':'#749934','反义':'#c94343','派生':'#9253ba','搭配':'#dd7822','构词':'#4778ba','归类':'#889aa2','共词':'#268a82'};
 function linked(d,x,y){
@@ -387,8 +395,8 @@ function board(host,db,start,onPick,commit,undo,redo){
   const controls=add(legend,'div','','lxrow'),hidden=new Set();
   function option(name,color,checked,fn){const label=add(controls,'label'),cb=add(label,'input');cb.type='checkbox';cb.checked=checked;
     if(color)add(label,'span','●').style.color=color;add(label,'span',name);cb.onchange=()=>{fn(cb.checked);draw(last);};}
-  let all=false,notes=true;
-  option('显示全部可见节点间的线','',false,v=>all=v);option('常驻注释','',true,v=>notes=v);
+  let all=true,notes=true;
+  option('显示全部可见节点间的线','',true,v=>all=v);option('常驻注释','',true,v=>notes=v);
   for(const [k,c] of Object.entries(palette))option(k,c,true,v=>v?hidden.delete(k):hidden.add(k));
   function connect(x,y,want){
     if(linked(db,x,y)===want)return;
@@ -570,7 +578,9 @@ function board(host,db,start,onPick,commit,undo,redo){
       box.toggleCard.textContent=expanded?'−':'＋';box.title=db.decor?.[JSON.stringify([x])]?.note||x;
       box.toggleCard.setAttribute('aria-expanded',String(expanded));
       box.hidden=false;
-      box.style.width=Math.min(expanded?(detail?265:345):Math.min(hasBadge?228:196,(hasBadge?152:105)+x.length*5),width-20)+'px';
+      const badgeW=hasBadge?46:0;
+      const maxCard=expanded?(detail?300:420):(hasBadge?280:300);
+      box.style.width=Math.min(width-20,Math.max(110,Math.min(maxCard,36+badgeW+textWidth(x))))+'px';
       box.style.maxHeight='none';
       box.lastChild.textContent=edge?edge[1]+(edge[0]===root?'':' · '+edge[0]):isCollapsed?`词族中心 · ${members.length} 词`:'当前中心';
       sizes.set(x,{w:box.offsetWidth,h:box.offsetHeight});
@@ -579,6 +589,7 @@ function board(host,db,start,onPick,commit,undo,redo){
     const H=Math.max(height,...[...sizes.values()].map(r=>r.h+24));
     scene.style.height=H+'px';frame.style.height=H*s+'px';port.style.overflowY=H>height?'auto':'hidden';
     const saved=new Map([...pins].map(([k,p])=>[k,{x:p.x*width,y:p.y*height}]));
+    for(const [k,p] of last)if(shown.has(k))saved.set(k,p);
     if(anchor)for(const [k,p] of last)saved.set(k,p);
     const positions=layout(shown,sizes,width,H,saved,anchor);
     for(const [x,box] of cache){
@@ -704,7 +715,7 @@ function mount(root,store,initial='in accordance with',wide=false) {
   function render(){
     body.replaceChildren();msg.textContent='';
     const word=w,c=get(db,w),detail=c?.detail||examples.get(w)||['','',''];
-    el(body,'small','SPARKWORDS   /   词汇工作台');
+    el(body,'small','词汇工作台');
     const lookup=async s=>{const x=await store.lookup(s);focus(x);store.open(x);};
     const [search,input]=form(body,'输入单词或短语','欧路快查',lookup,w);
     const match=wordIndex(db),listbox=el(search,'div','','lxsuggest');listbox.hidden=true;
