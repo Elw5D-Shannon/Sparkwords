@@ -20,15 +20,32 @@ function key(s) {
   return w;
 }
 const empty = () => ({version:1, books:[writing], cards:[]});
+const lemmaMap=new Map([['presents','present'],['presented','present'],['presenting','present'],['studies','study'],['studied','study'],['studying','study'],['tries','try'],['tried','try'],['trying','try'],['goes','go'],['went','go'],['gone','go'],['does','do'],['did','do'],['done','do'],['has','have'],['had','have']]);
+function lemmaOf(w,known){
+  if(known.has(w))return w;
+  if(lemmaMap.has(w))return lemmaMap.get(w);
+  for(const [re,rep] of [[/ies$/,'y'],[/ing$/,''],[/ed$/,''],[/es$/,''],[/s$/,'']]){
+    if(re.test(w)){const base=w.replace(re,rep);if(known.has(base))return base;}
+  }
+  return w;
+}
 function wordIndex(db){
   const words=new Map([...examples].map(([w,d])=>[w,d[0]]));
-  for(const [w,m] of [['ast','abbr. astronomy 天文学'],['astronaut','n. 宇航员'],['astonish','v. 使吃惊'],['astray','adv. 迷路；误入歧途'],['asthma','n. 哮喘'],['asylum','n. 庇护'],['assembly','n. 大会'],['sovereignty','n. 主权'],['sanctions','n. 制裁']])words.set(w,m);
+  for(const [w,m] of [['present','adj. 当前的；出席的；v. 呈现；提出'],['ast','abbr. astronomy 天文学'],['astronaut','n. 宇航员'],['astonish','v. 使吃惊'],['astray','adv. 迷路；误入歧途'],['asthma','n. 哮喘'],['asylum','n. 庇护'],['assembly','n. 大会'],['sovereignty','n. 主权'],['sanctions','n. 制裁']])words.set(w,m);
   for(const c of db.cards)words.set(c.word,c.detail[0]||words.get(c.word)||'');
+  const known=new Set(words.keys());
   const rows=[...words].sort(([a],[b])=>a<b?-1:a>b?1:0);
   return s=>{
     const q=clean(s).toLowerCase().replaceAll('’',"'");if(!q)return [];
     let l=0,h=rows.length;while(l<h){const m=(l+h)>>1;if(rows[m][0]<q)l=m+1;else h=m;}
-    return rows.slice(l,l+8).filter(([w])=>w.startsWith(q));
+    const out=new Map();
+    for(const [w,gloss] of rows.slice(l,l+12)){
+      if(!w.startsWith(q))continue;
+      const base=lemmaOf(w,known);
+      if(!out.has(base))out.set(base,words.get(base)||gloss);
+      if(out.size>=8)break;
+    }
+    return [...out];
   };
 }
 const get = (db,w) => db.cards.find(c=>c.word===w);
@@ -398,8 +415,8 @@ function board(host,db,start,onPick,commit,undo,redo){
   const controls=add(legend,'div','','lxrow'),hidden=new Set();
   function option(name,color,checked,fn){const label=add(controls,'label'),cb=add(label,'input');cb.type='checkbox';cb.checked=checked;
     if(color)add(label,'span','●').style.color=color;add(label,'span',name);cb.onchange=()=>{fn(cb.checked);draw(last);};}
-  let all=true,notes=true;
-  option('显示全部可见节点间的线','',true,v=>all=v);option('常驻注释','',true,v=>notes=v);
+  let all=true,notes=true,linkMode=false;
+  option('显示全部可见节点间的线','',true,v=>all=v);option('常驻注释','',true,v=>notes=v);option('连线模式','',false,v=>linkMode=v);
   for(const [k,c] of Object.entries(palette))option(k,c,true,v=>v?hidden.delete(k):hidden.add(k));
   function connect(x,y,want){
     if(linked(db,x,y)===want)return;
@@ -451,10 +468,10 @@ function board(host,db,start,onPick,commit,undo,redo){
       physics.step();
       const positions=physics.read();
       for(const [k,box] of cache){const p=positions.get(k);if(p){box.style.left=p.x+'px';box.style.top=p.y+'px';}}
-      draw(positions);
       frames++;
+      if(frames%2===0)draw(positions);
       if(!physics.isSettled()&&frames<240)requestAnimationFrame(tick);
-      else{last=positions;commitPhysics(positions,cut,anchor);}
+      else{last=positions;draw(positions);commitPhysics(positions,cut,anchor);}
     };
     requestAnimationFrame(tick);
   }
@@ -479,9 +496,9 @@ function board(host,db,start,onPick,commit,undo,redo){
         prevPos=pos;prevTime=now;
         physics.moveTo(x,pos.x,pos.y);
         target?.classList.remove('lxtarget');
-        choice=ev.shiftKey?{}:gesture(db,x,src,pos,last,Math.min(330,Math.max(150,Math.max(width,height)*.4)));
+        choice=(ev.shiftKey||!linkMode)?{}:gesture(db,x,src,pos,last,Math.min(330,Math.max(150,Math.max(width,height)*.4)));
         target=cache.get(choice.hit);target?.classList.add('lxtarget');
-        tip.textContent=choice.hit?(linked(db,x,choice.hit)?'已连接：':'松开连接：')+choice.hit:choice.cut?'松开断开：'+choice.cut:'拖动排布 · Shift 仅移动';
+        tip.textContent=choice.hit?(linked(db,x,choice.hit)?'已连接：':'松开连接：')+choice.hit:choice.cut?'松开断开：'+choice.cut:linkMode?'拖动排布 · Shift 仅移动':'拖动排布';
         box.style.left=pos.x+'px';box.style.top=pos.y+'px';draw(new Map(last).set(x,pos),choice.cut&&pairKey(x,choice.cut));
       };
       const finish=ev=>{
@@ -746,17 +763,16 @@ function mount(root,store,initial='in accordance with',wide=false,mapScope=false
   function render(){
     body.replaceChildren();msg.textContent='';
     const word=w,c=get(db,w),detail=c?.detail||examples.get(w)||['','',''];
-    el(body,'small','词汇工作台');
     const lookup=async s=>{const x=await store.lookup(s);focus(x);store.open(x);};
-    const [search,input]=form(body,'输入单词或短语','欧路快查',lookup,w);
+    const [search,input]=form(body,'输入单词或短语','欧路快查',lookup,'');
     const match=wordIndex(db),listbox=el(search,'div','','lxsuggest');listbox.hidden=true;
     input.autocomplete='off';let selected=-1,results=[];
     function close(){listbox.hidden=true;selected=-1;}
     input.oninput=()=>{
       results=match(input.value);listbox.replaceChildren();selected=-1;listbox.hidden=!results.length;
-      results.forEach(([term,gloss])=>{const row=btn(listbox,'',()=>lookup(term));row.onmousedown=e=>e.preventDefault();el(row,'strong',term);el(row,'span',gloss);});
+      results.forEach(([term,gloss])=>{const row=btn(listbox,'',()=>lookup(term));row.onmousedown=e=>e.preventDefault();row.onpointerdown=e=>e.preventDefault();el(row,'strong',term);el(row,'span',gloss);});
     };
-    input.onblur=close;
+    input.onblur=()=>setTimeout(close,150);
     input.onkeydown=e=>{
       if(e.isComposing||listbox.hidden)return;
       if(e.key==='Escape'){close();return;}

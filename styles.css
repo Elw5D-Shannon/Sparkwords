@@ -1,6 +1,6 @@
 .lxg{--ink:var(--text-normal,#153b38);--wash:var(--background-secondary,#eef5f2);--paper:var(--background-primary,#fff);--line:var(--background-modifier-border,#c9dcd6);--font-hand:"Segoe Script","Bradley Hand","Comic Sans MS","KaiTi","STKaiti",cursive;color:var(--ink);padding:clamp(12px,3vw,32px);overflow:auto;overflow-wrap:anywhere;container-type:inline-size}
 .lxg .lxrow{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:12px 0}
-.lxg h2{font:600 1.7em var(--font-hand);margin:0 auto 0 0}
+.lxg h2{font:600 1.7em Georgia,serif;margin:0 auto 0 0}
 .lxg button,.lxg input,.lxg select,.lxg textarea{height:auto;max-width:100%;box-sizing:border-box;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:6px 11px;white-space:normal;box-shadow:none}
 .lxg button,.lxg summary{cursor:pointer;font-size:.9em}
 .lxg button:hover,.lxg button.on,.lxg button[type=submit]{color:white;background:#12685b}

@@ -33,7 +33,9 @@ export default class extends Plugin {
     const store: any = storage(this.app.vault);
     const ws = this.app.workspace;
     store.open = (w: string) =>
-      openExternal('eudic://dict/' + encodeURIComponent(w)).catch((e: Error) => new Notice(e.message));
+      openExternal('eudic://dict/' + encodeURIComponent(w)).catch((e: Error) => {
+        new Notice('无法打开欧路词典：' + e.message);
+      });
 
     this.registerView(type, (l) => {
       const p = new Panel(l);
