@@ -18,9 +18,13 @@
   "author": "Elw5D-Shannon",
   "license": "MIT",
   "devDependencies": {
+    "@types/matter-js": "^0.20.2",
     "@types/node": "^26.6.12",
     "esbuild": "0.25.5",
     "obsidian": "latest",
     "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "matter-js": "^0.20.0"
   }
 }
